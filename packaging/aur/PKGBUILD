@@ -1,0 +1,39 @@
+# Maintainer: Matthew Eucaristo
+pkgname=flutterkill
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Reclaim disk space from Flutter/Dart build artifacts and caches"
+arch=('x86_64' 'aarch64')
+url="https://github.com/Matthew-Eucaristo/flutterkill"
+license=('MIT')
+depends=('glibc')
+makedepends=('go')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9e543f50f625a69470f8da07b78fea1e6734584c3f85604eb902d47d20591dd9')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export GOPATH="$srcdir/gopath"
+  go mod download
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export GOPATH="$srcdir/gopath"
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o "$pkgname" .
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  export GOPATH="$srcdir/gopath"
+  go test ./...
+  ./"$pkgname" --version | grep -qF "$pkgver"
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 "$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -26,3 +26,14 @@ brew upgrade matthew-eucaristo/tap/flutterkill || brew install matthew-eucaristo
 brew test flutterkill
 brew audit --strict --online matthew-eucaristo/tap/flutterkill
 ```
+
+## Arch Linux (AUR)
+
+`packaging/aur/PKGBUILD` is the AUR package; CI's `arch` job builds, tests and installs it with makepkg on Arch. Per release, set `pkgver`, reset `pkgrel=1` and set `sha256sums` to `$SHA` from above, merge, then publish it from a clone of the AUR repository (an AUR account with your SSH key is needed once).
+
+```sh
+git clone ssh://aur@aur.archlinux.org/flutterkill.git aur-flutterkill
+cp packaging/aur/PKGBUILD aur-flutterkill/ && cd aur-flutterkill
+makepkg --printsrcinfo > .SRCINFO
+git add PKGBUILD .SRCINFO && git commit -m "flutterkill $V" && git push
+```
